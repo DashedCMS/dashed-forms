@@ -32,6 +32,8 @@ class Form extends Model
     protected $fillable = [
         'enrollment_flow_id',
         'customer_mail_subject',
+        'customer_mail_body',
+        'customer_mail_include_submission',
         'admin_mail_subject',
         'is_public',
         'slug',
@@ -68,7 +70,7 @@ class Form extends Model
     }
 
     public $translatable = [
-        'mustHaveSomethingDefined',
+        'customer_mail_body',
     ];
 
     protected $casts = [
@@ -80,6 +82,7 @@ class Form extends Model
         'is_public' => 'boolean',
         'closes_at' => 'datetime',
         'max_submissions' => 'integer',
+        'customer_mail_include_submission' => 'boolean',
     ];
 
     public function fields(): HasMany
@@ -116,6 +119,29 @@ class Form extends Model
         }
 
         return FormVariables::replaceText($subject, FormVariables::forInput($formInput));
+    }
+
+    /**
+     * The form's own confirmation mail text as HTML with the submission's
+     * variables filled in (values escaped), or null when the shared e-mail
+     * template has to be used.
+     */
+    public function resolveCustomerMailBody(FormInput $formInput, ?string $locale = null): ?string
+    {
+        $body = $this->getTranslation('customer_mail_body', $locale ?: app()->getLocale());
+
+        if (blank($body)) {
+            return null;
+        }
+
+        $html = cms()->convertToHtml($body);
+
+        // An emptied editor still stores an empty paragraph.
+        if (trim(strip_tags($html, '<img>')) === '') {
+            return null;
+        }
+
+        return FormVariables::replaceHtml($html, FormVariables::forInput($formInput));
     }
 
     public function scopePublic($query)

@@ -6,7 +6,9 @@ use Illuminate\Support\Str;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Dashed\DashedCore\Mail\EmailRenderer;
 use Dashed\DashedForms\Models\FormInput;
+use Dashed\DashedCore\Models\EmailTemplate;
 use Dashed\DashedCore\Models\Customsetting;
 use Dashed\DashedTranslations\Models\Translation;
 use Dashed\DashedCore\Mail\Concerns\HasEmailTemplate;
@@ -92,7 +94,12 @@ class CustomFormSubmitConfirmationMail extends Mailable implements RegistersEmai
         // en van de fallback-tekst.
         $formSubject = $this->formInput->form?->resolveMailSubject('customer', $this->formInput);
 
-        $templateHtml = $this->renderFromTemplate($context);
+        $locale = $this->formInput->locale ?: app()->getLocale();
+        $ownBody = $this->formInput->form?->resolveCustomerMailBody($this->formInput, $locale);
+
+        $templateHtml = $ownBody !== null
+            ? $this->renderOwnBody($ownBody, $context, $locale)
+            : $this->renderFromTemplate($context);
 
         if ($templateHtml !== null) {
             [$fromEmail, $fromName] = $this->templateFrom(Customsetting::get('site_from_email'), Customsetting::get('site_name'));
@@ -106,5 +113,22 @@ class CustomFormSubmitConfirmationMail extends Mailable implements RegistersEmai
             ->from(Customsetting::get('site_from_email'), Customsetting::get('site_name'))
             ->subject($formSubject ?? $fallbackSubject)
             ->with(['formInput' => $this->formInput]);
+    }
+
+    /**
+     * The form's own text in the same mail layout as the e-mail templates,
+     * through an unsaved template so branding and blocks stay identical.
+     */
+    private function renderOwnBody(string $body, array $context, string $locale): string
+    {
+        $blocks = [['type' => 'text', 'data' => ['body' => $body]]];
+
+        if ($this->formInput->form->customer_mail_include_submission ?? true) {
+            $blocks[] = ['type' => 'form-submission', 'data' => ['title' => __('Jouw ingevoerde gegevens')]];
+        }
+
+        $template = (new EmailTemplate())->setTranslation('blocks', $locale, $blocks);
+
+        return app(EmailRenderer::class)->render($template, $context, $locale);
     }
 }

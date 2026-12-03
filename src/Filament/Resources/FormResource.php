@@ -78,6 +78,13 @@ class FormResource extends Resource
      */
     public static function mailSubjectHelperText($record): string
     {
+        return __('Laat leeg voor het standaard onderwerp. Beschikbare variabelen: :variabelen', [
+            'variabelen' => static::mailVariables($record),
+        ]);
+    }
+
+    public static function mailVariables($record): string
+    {
         $variables = [':formName:', ':siteName:'];
 
         foreach ($record?->fields ?? [] as $field) {
@@ -87,9 +94,7 @@ class FormResource extends Resource
             }
         }
 
-        return __('Laat leeg voor het standaard onderwerp. Beschikbare variabelen: :variabelen', [
-            'variabelen' => implode(', ', array_unique($variables)),
-        ]);
+        return implode(', ', array_unique($variables));
     }
 
     public static function form(Schema $schema): Schema
@@ -126,6 +131,16 @@ class FormResource extends Resource
                 ->helperText(fn ($record) => static::mailSubjectHelperText($record))
                 ->maxLength(255)
                 ->nullable(),
+            cms()->editorField('customer_mail_body', __('Tekst bevestigingsmail naar de klant'))
+                ->helperText(fn ($record) => __('Laat leeg voor de standaard e-mail template. Beschikbare variabelen: :variabelen', [
+                    'variabelen' => static::mailVariables($record),
+                ]))
+                ->columnSpanFull()
+                ->nullable(),
+            Toggle::make('customer_mail_include_submission')
+                ->label(__('Ingevoerde gegevens meesturen'))
+                ->helperText(__('Geldt alleen als je hierboven een eigen tekst hebt ingevuld.'))
+                ->default(true),
             TextInput::make('admin_mail_subject')
                 ->label(__('Onderwerp bevestigingsmail naar de beheerder'))
                 ->helperText(fn ($record) => static::mailSubjectHelperText($record))

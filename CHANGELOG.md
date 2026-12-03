@@ -2,6 +2,11 @@
 
 All notable changes to `dashed-forms` will be documented in this file.
 
+## v4.20.0 - 2026-12-03
+
+### Added
+- Eigen tekst voor de bevestigingsmail naar de klant per formulier (vertaalbaar, met variabelen), plus een schakelaar om de ingevoerde gegevens wel of niet mee te sturen. Leeg laten houdt de bestaande e-mail template.
+
 ## v4.19.0 - 2026-11-25
 
 ### Changed
