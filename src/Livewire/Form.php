@@ -380,9 +380,11 @@ class Form extends Component
             }
             \Illuminate\Support\Facades\RateLimiter::hit($uploadKey, 60);
 
-            $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'];
+            $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx', 'stl', 'obj', '3mf'];
             // Leid de extensie af van de inhoud (guessExtension), niet van de client-naam.
-            $extension = strtolower((string) ($value->guessExtension() ?: $value->getClientOriginalExtension()));
+            // STL, OBJ en 3MF herkent finfo niet (bin, txt, zip): PrivateUploads::extensionFor kent die op naam.
+            $extension = \Dashed\DashedCore\Security\Uploads\PrivateUploads::extensionFor($value)
+                ?: strtolower((string) ($value->guessExtension() ?: $value->getClientOriginalExtension()));
 
             // Het bestand wordt hier al permanent opgeslagen (vóór submit-validatie), dus
             // controleer extensie en grootte meteen en weiger ongeldige uploads.

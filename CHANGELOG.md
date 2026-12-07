@@ -2,6 +2,11 @@
 
 All notable changes to `dashed-forms` will be documented in this file.
 
+## v4.20.1 - 2026-12-07
+
+### Fixed
+- Bestandsveld: STL, OBJ en 3MF worden geaccepteerd (vereist dashed-core v4.134.4). De extensie komt via `PrivateUploads::extensionFor`, zodat een STL die finfo als `bin` ziet niet meer als "Ongeldig bestand" wordt geweigerd.
+
 ## v4.20.0 - 2026-12-03
 
 ### Added
