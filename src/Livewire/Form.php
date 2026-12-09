@@ -367,6 +367,18 @@ class Form extends Component
         return true;
     }
 
+    /**
+     * Bots sturen soms een Livewire-payload met een array voor een scalar property
+     * (mcaptchaToken, formSent, ...). PHP gooit dan een TypeError (500, ruis in de
+     * foutenlogs). Weiger zo'n update netjes met een 422.
+     */
+    public function updating($name, $value)
+    {
+        if (is_array($value) && in_array($name, ['formSent', 'singleColumn', 'buttonTitle', 'gRecaptchaResponse', 'mcaptchaToken'], true)) {
+            abort(422);
+        }
+    }
+
     public function updated($name, $value)
     {
         if ($value instanceof TemporaryUploadedFile) {

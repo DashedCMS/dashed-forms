@@ -2,6 +2,11 @@
 
 All notable changes to `dashed-forms` will be documented in this file.
 
+## v4.20.2 - 2026-12-09
+
+### Fixed
+- Formulier-Livewire: een array voor `formSent`, `mcaptchaToken` e.a. (bots met kapotte payloads) geeft nu een 422 in plaats van een TypeError (500).
+
 ## v4.20.1 - 2026-12-07
 
 ### Fixed
